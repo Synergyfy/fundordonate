@@ -17,6 +17,8 @@ import { JwtAuthGuard } from "@/auth/guards/jwt-auth.guard";
 import { CurrentUser } from "@/auth/decorators/current-user.decorator";
 import { FoundingService } from "./founding.service";
 import { JoinProgrammeDto } from "./dto/join-programme.dto";
+import { RequireDashboardPage } from "@/modules/dashboard-access/decorators/require-dashboard-page.decorator";
+import { DashboardAccessGuard } from "@/modules/dashboard-access/guards/dashboard-access.guard";
 
 @ApiTags("Founding Membership Programmes")
 @Controller("founding")
@@ -32,7 +34,8 @@ export class FoundingController {
 
   @Get("my-memberships")
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, DashboardAccessGuard)
+  @RequireDashboardPage("consumer.you.founding-member")
   @ApiOperation({ summary: "Get the current user's founding memberships" })
   @ApiResponse({ status: 200, description: "Successfully retrieved memberships" })
   async getMyMemberships(@CurrentUser("id") userId: string) {

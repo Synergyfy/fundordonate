@@ -15,32 +15,72 @@ import {
 import { useAuthStore } from "@/stores/auth.store";
 import { seasonApi, type Season } from "@/services/season";
 import { useUnreadNotifications } from "@/hooks/useUnreadNotifications";
+import { useDashboardAccess } from "@/hooks/useDashboardAccess";
+import {
+  DASHBOARD_CATALOG,
+  flattenPages,
+} from "@fundordonate/dashboard-access";
 
 interface MenuEntry {
   label: string;
   icon: typeof User;
   to?: string;
+  pageKey?: string;
   danger?: boolean;
   badge?: boolean;
   action?: "signout";
 }
 
-const MENU: MenuEntry[] = [
-  { label: "Profile", icon: User, to: "/consumer/you/profile" },
-  { label: "Membership", icon: Crown, to: "/consumer/you/membership" },
-  { label: "Founding Member", icon: Award, to: "/consumer/you/founding-member" },
-  { label: "Rewards", icon: Gift, to: "/consumer/rewards" },
-  { label: "Recognition", icon: Medal, to: "/consumer/you/recognition" },
-  { label: "Notifications", icon: Bell, to: "/consumer/you/notifications", badge: true },
-  { label: "Settings", icon: Settings, to: "/consumer/you/settings" },
-  { label: "Help & Support", icon: HelpCircle, to: "/consumer/you/help" },
-  { label: "Sign Out", icon: LogOut, danger: true, action: "signout" },
+const MENU_ICONS: Record<string, typeof User> = {
+  "consumer.you.profile": User,
+  "consumer.you.membership": Crown,
+  "consumer.you.founding-member": Award,
+  "consumer.rewards": Gift,
+  "consumer.you.recognition": Medal,
+  "consumer.you.notifications": Bell,
+  "consumer.you.settings": Settings,
+  "consumer.you.help": HelpCircle,
+};
+
+const MENU_PAGE_KEYS = [
+  "consumer.you.profile",
+  "consumer.you.membership",
+  "consumer.you.founding-member",
+  "consumer.rewards",
+  "consumer.you.recognition",
+  "consumer.you.notifications",
+  "consumer.you.settings",
+  "consumer.you.help",
 ];
+
+function buildMenuEntries(): MenuEntry[] {
+  const pages = new Map(
+    flattenPages(DASHBOARD_CATALOG.consumer).map((flat) => [flat.page.key, flat.page]),
+  );
+  const entries: MenuEntry[] = MENU_PAGE_KEYS.flatMap((key) => {
+    const page = pages.get(key);
+    if (!page) return [];
+    return [
+      {
+        label: page.label,
+        icon: MENU_ICONS[key] ?? User,
+        to: page.href,
+        pageKey: key,
+        badge: key === "consumer.you.notifications",
+      },
+    ];
+  });
+  entries.push({ label: "Sign Out", icon: LogOut, danger: true, action: "signout" });
+  return entries;
+}
+
+const MENU = buildMenuEntries();
 
 export function ConsumerYouPage() {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const { unread } = useUnreadNotifications();
+  const { canAccessPage } = useDashboardAccess();
   const [season, setSeason] = useState<Season | null>(null);
   const [loading, setLoading] = useState(true);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
@@ -159,8 +199,15 @@ export function ConsumerYouPage() {
           } ${entry.danger ? "hover:bg-red-50" : "hover:bg-gray-50"}`;
 
           if (entry.to) {
+            const allowed = entry.pageKey ? canAccessPage(entry.pageKey) : true;
             return (
-              <Link key={entry.label} to={entry.to} className={className}>
+              <Link
+                key={entry.label}
+                to={entry.to}
+                data-nav-key={entry.pageKey}
+                data-access-allowed={allowed ? "true" : "false"}
+                className={`${className} ${allowed ? "" : "opacity-60"}`}
+              >
                 {content}
               </Link>
             );

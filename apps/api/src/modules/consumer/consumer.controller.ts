@@ -17,15 +17,18 @@ import {
 import { JwtAuthGuard } from "@/auth/guards/jwt-auth.guard";
 import { CurrentUser } from "@/auth/decorators/current-user.decorator";
 import { ConsumerService } from "./consumer.service";
+import { RequireDashboardPage } from "@/modules/dashboard-access/decorators/require-dashboard-page.decorator";
+import { DashboardAccessGuard } from "@/modules/dashboard-access/guards/dashboard-access.guard";
 
 @ApiTags("User Dashboard & Consumer Portal")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, DashboardAccessGuard)
 @Controller()
 export class ConsumerController {
   constructor(private readonly consumerService: ConsumerService) {}
 
   @Get("user/dashboard/stats")
+  @RequireDashboardPage("consumer.home")
   @ApiOperation({ summary: "Get aggregated dashboard stats for the current user" })
   async getDashboardStats(@CurrentUser("id") userId: string) {
     return this.consumerService.getDashboardStats(userId);
@@ -47,6 +50,7 @@ export class ConsumerController {
   }
 
   @Get("user/donations")
+  @RequireDashboardPage("business.my-contributions", "consumer.activity", "consumer.you.recognition")
   @ApiOperation({ summary: "Get user donations/contributions" })
   async getUserDonations(
     @CurrentUser("id") userId: string,
@@ -57,6 +61,7 @@ export class ConsumerController {
   }
 
   @Get("user/donations/:id")
+  @RequireDashboardPage("consumer.contribution-detail")
   @ApiOperation({ summary: "Get a single contribution belonging to the current user" })
   async getUserDonation(
     @CurrentUser("id") userId: string,
@@ -66,12 +71,14 @@ export class ConsumerController {
   }
 
   @Delete("user/account")
+  @RequireDashboardPage("consumer.you.profile")
   @ApiOperation({ summary: "Permanently delete the current user's account" })
   async deleteAccount(@CurrentUser("id") userId: string) {
     return this.consumerService.deleteAccount(userId);
   }
 
   @Get("user/pledges")
+  @RequireDashboardPage("business.my-contributions", "consumer.activity")
   @ApiOperation({ summary: "Get user pledges" })
   async getUserPledges(
     @CurrentUser("id") userId: string,
@@ -82,6 +89,7 @@ export class ConsumerController {
   }
 
   @Get("consumer/overview")
+  @RequireDashboardPage("consumer.home")
   @ApiOperation({ summary: "Get consumer overview with stats, season, and recommendations" })
   async getConsumerOverview(@CurrentUser("id") userId: string) {
     return this.consumerService.getConsumerOverview(userId);
@@ -109,6 +117,7 @@ export class ConsumerController {
   }
 
   @Get("consumer/rewards/:id")
+  @RequireDashboardPage("consumer.reward-detail")
   @ApiOperation({ summary: "Get a single issued reward for the current user" })
   @ApiResponse({ status: 200, description: "Reward issuance detail" })
   async getReward(

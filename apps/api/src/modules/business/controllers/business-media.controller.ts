@@ -25,15 +25,18 @@ import {
   MAX_UPLOAD_BYTES,
 } from "../services/business-media.service";
 import { MediaLinkDto } from "../dto/media-link.dto";
+import { RequireDashboardPage } from "@/modules/dashboard-access/decorators/require-dashboard-page.decorator";
+import { DashboardAccessGuard } from "@/modules/dashboard-access/guards/dashboard-access.guard";
 
 @ApiTags("Business Campaign Media")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, BusinessOwnerGuard)
+@UseGuards(JwtAuthGuard, BusinessOwnerGuard, DashboardAccessGuard)
 @Controller("business/campaigns/:campaignId/media")
 export class BusinessMediaController {
   constructor(private readonly mediaService: BusinessMediaService) {}
 
   @Post()
+  @RequireDashboardPage("business.campaign-setup", "business.campaign-detail")
   @ApiOperation({
     summary: "Upload campaign media",
     description:
@@ -64,6 +67,7 @@ export class BusinessMediaController {
   }
 
   @Post("link")
+  @RequireDashboardPage("business.campaign-setup", "business.campaign-detail")
   @ApiOperation({
     summary: "Verify a media link",
     description:

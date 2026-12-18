@@ -85,6 +85,28 @@ export default () => ({
       10,
     ),
   },
+  dashboardAccess: {
+    // Bounded staleness fallback when cross-instance pub/sub is unavailable.
+    cacheTtlMs: parseInt(
+      process.env.DASHBOARD_ACCESS_CACHE_TTL_MS ?? "30000",
+      10,
+    ),
+    previewTokenTtlSeconds: parseInt(
+      process.env.DASHBOARD_ACCESS_PREVIEW_TOKEN_TTL_SECONDS ?? "120",
+      10,
+    ),
+    previewUrl:
+      process.env.DASHBOARD_ACCESS_PREVIEW_URL?.trim() ||
+      (process.env.NODE_ENV === "production"
+        ? ""
+        : "http://localhost:5023/dashboard-access-preview"),
+    previewAllowedOrigins:
+      process.env.DASHBOARD_ACCESS_PREVIEW_ALLOWED_ORIGINS?.trim() ||
+      process.env.CORS_ORIGIN?.trim() ||
+      "http://localhost:5023",
+    redisChannel:
+      process.env.DASHBOARD_ACCESS_REDIS_CHANNEL ?? "dashboard-access:changed",
+  },
   rewards: {
     // Periodic reconciliation safety net (mirror drift repair).
     reconcileEnabled: (process.env.REWARDS_RECONCILE_ENABLED ?? "true") === "true",

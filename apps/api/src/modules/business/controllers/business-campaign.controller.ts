@@ -22,15 +22,18 @@ import { BusinessCampaignService } from "../services/business-campaign.service";
 import { CampaignQueryDto } from "../dto/campaign-query.dto";
 import { SaveCampaignAnswersDto } from "../dto/save-campaign-answers.dto";
 import { UpdateCampaignSettingsDto } from "../dto/update-campaign-settings.dto";
+import { RequireDashboardPage } from "@/modules/dashboard-access/decorators/require-dashboard-page.decorator";
+import { DashboardAccessGuard } from "@/modules/dashboard-access/guards/dashboard-access.guard";
 
 @ApiTags("Business Campaigns & Campaign Centre")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, BusinessOwnerGuard)
+@UseGuards(JwtAuthGuard, BusinessOwnerGuard, DashboardAccessGuard)
 @Controller("business")
 export class BusinessCampaignController {
   constructor(private readonly campaignService: BusinessCampaignService) {}
 
   @Get("templates")
+  @RequireDashboardPage("business.campaign-centre")
   @ApiOperation({
     summary: "Get Campaign Centre templates",
     description: "Lists all admin master templates evaluated against business profile (available vs locked).",
@@ -41,6 +44,7 @@ export class BusinessCampaignController {
   }
 
   @Post("templates/:id/claim")
+  @RequireDashboardPage("business.campaign-centre")
   @ApiOperation({
     summary: "Claim campaign template",
     description: "Grants permission to use an admin master template, initializes a campaign draft, and pre-populates known answers.",
@@ -54,6 +58,7 @@ export class BusinessCampaignController {
   }
 
   @Get("campaigns")
+  @RequireDashboardPage("business.campaign-centre", "business.campaigns", "business.campaign-setup")
   @ApiOperation({
     summary: "List business campaigns",
     description: "Retrieves paginated list of campaigns created by the business with optional status filter.",
@@ -67,6 +72,7 @@ export class BusinessCampaignController {
   }
 
   @Get("campaigns/:id")
+  @RequireDashboardPage("business.campaign-setup", "business.campaign-detail")
   @ApiOperation({
     summary: "Get campaign details",
     description: "Retrieves full configuration, field blueprints, saved answers, and requested changes for a campaign instance.",
@@ -80,6 +86,7 @@ export class BusinessCampaignController {
   }
 
   @Delete("campaigns/:id")
+  @RequireDashboardPage("business.campaign-centre", "business.campaigns")
   @ApiOperation({
     summary: "Delete a draft campaign",
     description:
@@ -94,6 +101,7 @@ export class BusinessCampaignController {
   }
 
   @Patch("campaigns/:id/answers")
+  @RequireDashboardPage("business.campaign-setup", "business.campaign-detail")
   @ApiOperation({
     summary: "Save campaign wizard answers",
     description: "Upserts strongly-typed field answers submitted by the business owner during setup.",
@@ -109,6 +117,7 @@ export class BusinessCampaignController {
   }
 
   @Patch("campaigns/:id/settings")
+  @RequireDashboardPage("business.campaign-setup", "business.campaign-detail")
   @ApiOperation({
     summary: "Update campaign presentation settings",
     description:
@@ -124,6 +133,7 @@ export class BusinessCampaignController {
   }
 
   @Post("campaigns/:id/submit")
+  @RequireDashboardPage("business.campaign-setup", "business.campaign-detail")
   @ApiOperation({
     summary: "Submit campaign for review or activation",
     description: "Validates all required fields and transitions status to PENDING_REVIEW or ACTIVE.",

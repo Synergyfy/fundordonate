@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { adminApi } from "@/services/admin";
 
 interface Settings {
@@ -49,11 +50,19 @@ export function SettingsPage({ initialTab = "general" }: { initialTab?: Settings
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
-        <button onClick={handleSave} disabled={saving} className="btn-primary">
-          {saving ? "Saving..." : "Save Changes"}
-        </button>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/admin/dashboard-access"
+            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+          >
+            Dashboard Access
+          </Link>
+          <button onClick={handleSave} disabled={saving} className="btn-primary">
+            {saving ? "Saving..." : "Save Changes"}
+          </button>
+        </div>
       </div>
 
       {/* Tabs */}

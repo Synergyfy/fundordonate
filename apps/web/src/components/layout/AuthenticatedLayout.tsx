@@ -14,45 +14,19 @@ import {
 import { getAdminNavGroups, ADMIN_OVERVIEW_ITEM, type AdminNavGroup } from "@/components/admin/adminNavConfig.tsx";
 import { GlobalSeasonSelector } from "@/components/admin/GlobalSeasonSelector";
 import { WalletBalanceBadge } from "@/components/wallet/WalletBalanceBadge";
+import {
+  getCatalog,
+  resolveAudienceForUser,
+  type Audience,
+} from "@fundordonate/dashboard-access";
+import { SidebarNavigation } from "@/components/dashboard-access/DashboardNavigation";
+import { useDashboardAccess } from "@/hooks/useDashboardAccess";
 
 // =============================================================================
 // Non-admin Navigation
 // =============================================================================
 
-import { LayoutDashboard, Compass } from "lucide-react";
-
-interface NavItem {
-  label: string;
-  path: string;
-  icon: React.ReactNode;
-  exact?: boolean;
-}
-
-interface NavGroup {
-  heading?: string;
-  items: NavItem[];
-}
-
-function getNavGroups(userType: string, role: string): NavGroup[] {
-  if (userType === "business" && role === "fundraiser") {
-    return [{ items: [
-      { label: "Overview", path: "/fundraiser", icon: <LayoutDashboard className="w-5 h-5" />, exact: true },
-      { label: "My Campaigns", path: "/fundraiser/campaigns", icon: <span className="text-base">🎯</span> },
-      { label: "Earnings", path: "/fundraiser/earnings", icon: <span className="text-base">💰</span> },
-      { label: "Withdrawals", path: "/fundraiser/withdrawals", icon: <span className="text-base">🏦</span> },
-    ]}];
-  }
-
-  return [{ items: [
-    { label: "Overview", path: "/dashboard", icon: <LayoutDashboard className="w-5 h-5" />, exact: true },
-    { label: "Donations", path: "/dashboard/donations", icon: <span className="text-base">💰</span> },
-    { label: "Pledges", path: "/dashboard/pledges", icon: <span className="text-base">🤝</span> },
-    { label: "Bookmarks", path: "/dashboard/bookmarks", icon: <span className="text-base">🔖</span> },
-    { label: "Receipts", path: "/dashboard/receipts", icon: <span className="text-base">🧾</span> },
-    { label: "Contributor Status", path: "/profile/contributor", icon: <span className="text-base">⭐</span> },
-    { label: "Profile", path: "/dashboard/profile", icon: <span className="text-base">👤</span> },
-  ]}];
-}
+import { Compass } from "lucide-react";
 
 function getBadgeLabel(userType: string, role: string): { text: string; color: string } {
   if (userType === "admin") return { text: "Admin", color: "bg-purple-100 text-purple-700" };
@@ -65,6 +39,7 @@ function getBadgeLabel(userType: string, role: string): { text: string; color: s
 function getBasePath(userType: string, role: string): string {
   if (userType === "admin") return "/admin";
   if (userType === "business" && role === "fundraiser") return "/fundraiser";
+  if (userType === "consumer") return "/consumer";
   return "/dashboard";
 }
 
@@ -227,12 +202,12 @@ function AdminAvatarDropdown({ user, onLogout }: { user: any; onLogout: () => vo
               <p className="text-xs text-gray-500 truncate">{user?.email}</p>
             </div>
             <Link
-              to="/dashboard/profile"
+              to="/admin/dashboard-access"
               onClick={() => setOpen(false)}
               className="flex items-center gap-2.5 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
             >
               <User className="h-4 w-4 text-gray-400" />
-              Profile
+              Dashboard Access
             </Link>
             <Link
               to="/admin/settings"
@@ -271,8 +246,20 @@ export function AuthenticatedLayout() {
 
   const userType = user?.userType || "consumer";
   const role = user?.role || "donor";
-  const isAdmin = userType === "admin";
-  const navGroups = isAdmin ? [] : getNavGroups(userType, role);
+  const isAdmin = userType === "admin" || role === "admin";
+  const dashboardAccess = useDashboardAccess();
+  const resolvedAudience = !isAdmin && user
+    ? resolveAudienceForUser({ role: user.role, userType: user.userType })
+    : null;
+  const catalogAudience: Audience | null =
+    resolvedAudience === "business" || resolvedAudience === "consumer"
+      ? resolvedAudience
+      : null;
+  const catalog = catalogAudience ? getCatalog(catalogAudience) : null;
+  const catalogStates =
+    dashboardAccess.surface === catalogAudience && dashboardAccess.snapshot
+      ? dashboardAccess.snapshot.states
+      : null;
   const badge = getBadgeLabel(userType, role);
   const basePath = getBasePath(userType, role);
   const adminGroups = useMemo(() => (isAdmin ? getAdminNavGroups() : []), [isAdmin]);
@@ -452,51 +439,25 @@ export function AuthenticatedLayout() {
               ))}
             </>
           ) : (
-            /* Non-admin navigation */
-            navGroups.map((group, gi) => (
-              <div key={gi} className={gi > 0 ? "mt-3" : ""}>
-                {group.heading && !collapsed && (
-                  <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                    {group.heading}
-                  </p>
-                )}
-                {group.items.map((item) => {
-                  const isActive = item.exact
-                    ? location.pathname === item.path
-                    : location.pathname === item.path || location.pathname.startsWith(item.path + "/");
-
-                  if (collapsed) {
-                    return (
-                      <Link
-                        key={item.path}
-                        to={item.path}
-                        onClick={handleNavigate}
-                        className={`flex items-center justify-center rounded-lg px-2 py-2 mb-0.5 transition-colors ${
-                          isActive ? "bg-primary-50 text-primary-700" : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
-                        }`}
-                        title={item.label}
-                      >
-                        {item.icon}
-                      </Link>
-                    );
-                  }
-
-                  return (
-                    <Link
-                      key={item.path}
-                      to={item.path}
-                      onClick={handleNavigate}
-                      className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                        isActive ? "bg-primary-50 text-primary-700" : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                      }`}
-                    >
-                      {item.icon}
-                      {item.label}
-                    </Link>
-                  );
-                })}
+            /* Non-admin navigation — audience-specific catalog (shared with preview) */
+            catalog && catalogStates ? (
+              <SidebarNavigation
+                catalog={catalog}
+                states={catalogStates}
+                currentPath={location.pathname}
+                onNavigate={(href) => {
+                  handleNavigate();
+                  navigate(href);
+                }}
+                testId="authenticated-dashboard-nav"
+              />
+            ) : (
+              <div className="px-3 py-2 text-sm text-gray-500">
+                <Link to="/" onClick={handleNavigate} className="hover:text-gray-800">
+                  Back to FundorDonate
+                </Link>
               </div>
-            ))
+            )
           )}
         </nav>
 

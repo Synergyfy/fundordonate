@@ -71,6 +71,13 @@ const envSchema = z.object({
   AUDIT_SNAPSHOT_TTL_MS: z.coerce.number().int().positive().default(300000),
   AUDIT_RECONCILE_ENABLED: z.enum(["true", "false"]).default("true"),
   AUDIT_RECONCILE_INTERVAL_MS: z.coerce.number().int().positive().default(900000),
+
+  // ── Dashboard navigation access control ──
+  DASHBOARD_ACCESS_CACHE_TTL_MS: z.coerce.number().int().positive().default(30000),
+  DASHBOARD_ACCESS_PREVIEW_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(120),
+  DASHBOARD_ACCESS_PREVIEW_URL: z.string().url().optional(),
+  DASHBOARD_ACCESS_PREVIEW_ALLOWED_ORIGINS: z.string().optional(),
+  DASHBOARD_ACCESS_REDIS_CHANNEL: z.string().optional(),
 }).superRefine((env, ctx) => {
   if (env.NODE_ENV !== "production") return;
   if (!env.MALL_WEB_URL) {

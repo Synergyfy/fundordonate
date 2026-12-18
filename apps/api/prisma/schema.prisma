@@ -780,6 +780,51 @@ model AuditLog {
 }
 
 // =============================================================================
+// DASHBOARD ACCESS CONTROL
+// Admin-controlled dashboard navigation access per audience (business/consumer).
+// Missing state rows mean enabled. The control table is a singleton row.
+// =============================================================================
+
+model DashboardAccessControl {
+  id             String   @id @default("singleton")
+  version        Int      @default(1)
+  updatedById    String?
+  updatedByName  String?
+  updatedByEmail String?
+  updatedAt      DateTime @default(now()) @updatedAt
+
+  @@map("dashboard_access_control")
+}
+
+model DashboardAccessState {
+  surface    String
+  entityType String
+  entityKey  String
+  enabled    Boolean  @default(true)
+  updatedById String?
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  @@id([surface, entityType, entityKey])
+  @@map("dashboard_access_states")
+}
+
+model DashboardAccessAuditLog {
+  id               String   @id @default(uuid())
+  version          Int
+  actorId          String?
+  actorName        String?
+  actorEmail       String?
+  catalogVersion   String
+  rawChanges       Json     @default("[]")
+  effectiveSummary Json     @default("{}")
+  createdAt        DateTime @default(now())
+
+  @@index([version])
+  @@index([createdAt(sort: Desc)])
+  @@map("dashboard_access_audit_logs")
+}
+
+// =============================================================================
 // REWARD FULFILMENT
 //
 // Legacy `RewardFulfilment` retired — reward delivery/lifecycle now lives on

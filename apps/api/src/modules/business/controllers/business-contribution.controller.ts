@@ -19,10 +19,12 @@ import { CurrentBusiness } from "../decorators/current-business.decorator";
 import { BusinessContributionService } from "../services/business-contribution.service";
 import { ContributionQueryDto } from "../dto/contribution-query.dto";
 import { SelfFundDto } from "../dto/self-fund.dto";
+import { RequireDashboardPage } from "@/modules/dashboard-access/decorators/require-dashboard-page.decorator";
+import { DashboardAccessGuard } from "@/modules/dashboard-access/guards/dashboard-access.guard";
 
 @ApiTags("Business Contributions & Self-Funding")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, BusinessOwnerGuard)
+@UseGuards(JwtAuthGuard, BusinessOwnerGuard, DashboardAccessGuard)
 @Controller("business")
 export class BusinessContributionController {
   constructor(
@@ -30,6 +32,7 @@ export class BusinessContributionController {
   ) {}
 
   @Get("contributions")
+  @RequireDashboardPage("business.contributions")
   @ApiOperation({
     summary: "Get contribution ledger",
     description: "Returns paginated list of in-store and online contributions with channel breakdowns and aggregate totals.",
@@ -43,6 +46,7 @@ export class BusinessContributionController {
   }
 
   @Post("campaigns/:id/self-fund")
+  @RequireDashboardPage("business.campaign-setup", "business.campaign-detail")
   @ApiOperation({
     summary: "Execute self-funding payment",
     description: "Records a self-funding contribution into the campaign, unlocks rewards, and updates totals atomically.",

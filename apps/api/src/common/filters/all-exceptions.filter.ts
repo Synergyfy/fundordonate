@@ -12,6 +12,8 @@ interface ErrorBody {
   success: false;
   statusCode: number;
   error: string;
+  /** Typed machine-readable error code when thrown by the application. */
+  code?: string;
   message: string | string[];
   details?: unknown;
   path: string;
@@ -31,6 +33,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const status = isHttp ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
 
     let error = "InternalServerError";
+    let code: string | undefined;
     let message: string | string[] = "Internal server error";
     let details: unknown;
 
@@ -43,6 +46,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
         const body = res as Record<string, unknown>;
         message = (body.message as string | string[]) ?? exception.message;
         error = (body.error as string) ?? exception.name;
+        if (typeof body.code === "string") code = body.code;
         details = body.details;
       }
     } else if (exception instanceof Error) {
@@ -60,6 +64,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       success: false,
       statusCode: status,
       error,
+      ...(code !== undefined ? { code } : {}),
       message,
       ...(details !== undefined ? { details } : {}),
       path: request.originalUrl,

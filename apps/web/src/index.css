@@ -260,3 +260,25 @@
     animation: scroll-down var(--scroll-duration, 50s) linear infinite;
   }
 }
+
+/* Restricted dashboard page animation (respects prefers-reduced-motion). */
+@keyframes fd-access-denied-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.fd-access-denied-panel {
+  animation: fd-access-denied-in 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-access-denied-panel {
+    animation: none;
+  }
+}

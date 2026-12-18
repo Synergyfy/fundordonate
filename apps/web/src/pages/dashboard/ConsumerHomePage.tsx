@@ -18,6 +18,7 @@ import { WalletCard } from "@/components/wallet/WalletCard";
 import { campaignService } from "@/services/campaign";
 import { getConsumerCommunity } from "@/services/community";
 import { formatCurrency, formatDate } from "@/utils/formatters";
+import { useDashboardAccess } from "@/hooks/useDashboardAccess";
 
 interface DashboardStats {
   totalContributed: number;
@@ -51,6 +52,7 @@ function normalizeStats(raw: unknown): DashboardStats {
 
 export function ConsumerHomePage() {
   const user = useAuthStore((s) => s.user);
+  const { canAccessPage } = useDashboardAccess();
   const [loading, setLoading] = useState(true);
   const [season, setSeason] = useState<Season | null>(null);
   const [stats, setStats] = useState<DashboardStats>({
@@ -117,10 +119,10 @@ export function ConsumerHomePage() {
   ];
 
   const actions = [
-    { label: "Explore Campaigns", icon: Compass, to: "/consumer/explore", primary: true },
-    { label: "My Contributions", icon: Heart, to: "/consumer/activity?tab=contributions", primary: false },
-    { label: "My Rewards", icon: Gift, to: "/consumer/rewards", primary: false },
-  ];
+    { label: "Explore Campaigns", icon: Compass, to: "/consumer/explore", pageKey: "consumer.explore", primary: true },
+    { label: "My Contributions", icon: Heart, to: "/consumer/activity?tab=contributions", pageKey: "consumer.activity", primary: false },
+    { label: "My Rewards", icon: Gift, to: "/consumer/rewards", pageKey: "consumer.rewards", primary: false },
+  ].filter((action) => canAccessPage(action.pageKey));
 
   const communityRows = [
     { label: "City", value: community.cityName },

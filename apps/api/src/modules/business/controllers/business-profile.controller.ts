@@ -19,6 +19,8 @@ import { CurrentBusiness } from "../decorators/current-business.decorator";
 import { BusinessProfileService } from "../services/business-profile.service";
 import { BusinessOnboardingDto } from "../dto/business-onboarding.dto";
 import { UpdateBusinessProfileDto } from "../dto/update-business-profile.dto";
+import { RequireDashboardPage } from "@/modules/dashboard-access/decorators/require-dashboard-page.decorator";
+import { DashboardAccessGuard } from "@/modules/dashboard-access/guards/dashboard-access.guard";
 
 @ApiTags("Business Profile")
 @ApiBearerAuth()
@@ -57,6 +59,8 @@ export class BusinessProfileController {
   }
 
   @Post("onboarding")
+  @UseGuards(DashboardAccessGuard)
+  @RequireDashboardPage("business.onboarding")
   @ApiOperation({
     summary: "Complete business onboarding",
     description: "Initializes a business profile, connects location hierarchy, and provisions settings.",

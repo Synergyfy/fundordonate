@@ -11,6 +11,7 @@ import { ConsumerLayout } from "@/components/layout/ConsumerLayout";
 import { SessionExpiredMessage } from "@/components/ui/SessionExpiredMessage";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { CapabilityPage } from "@/components/plans/CapabilityPage";
+import { DashboardPageGate } from "@/components/dashboard-access/DashboardAccessUi";
 import { SkipToContent } from "@/components/ui/SkipToContent";
 import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import "@/styles/print.css";
@@ -128,7 +129,6 @@ import {
   // People & Participation
   AdminFoundingMembersPage,
   AdminFoundingPage,
-  AdminMembershipPage,
   AdminPlansPage,
   AdminPlanFormPage,
   AdminAccessPassFormPage,
@@ -223,6 +223,7 @@ import {
   ConsumerParticipationChoicePage,
   ConsumerBackerContributionPage,
   ConsumerCampaignDetailPage,
+  AdminDashboardAccessPage,
   ConsumerFoundingMemberChoicePage,
   ConsumerFoundingMemberPage,
   ConsumerFoundingMemberMonthlyPage,
@@ -418,7 +419,7 @@ function App() {
           <Route path="/admin/business-owners/:id/detail" element={<AdminBusinessOwnerDetailPage />} />
           <Route path="/admin/business-owners/businesses" element={<BusinessesManagementPage />} />
           <Route path="/admin/business-owners/campaigns" element={<CampaignsManagement />} />
-          <Route path="/admin/business-owners/membership" element={<AdminMembershipPage />} />
+          <Route path="/admin/business-owners/membership" element={<Navigate to="/admin/membership/plans" replace />} />
           <Route path="/admin/business-owners/backers" element={<BackersManagementPage />} />
           <Route path="/admin/business-owners/founding-members" element={<AdminFoundingMembersPage />} />
           <Route path="/admin/business-owners/rewards" element={<BusinessRewardsPage />} />
@@ -430,7 +431,7 @@ function App() {
           <Route path="/admin/consumers/list" element={<ConsumersListPage />} />
           <Route path="/admin/consumer-overview/:id" element={<ConsumersListPage />} />
           <Route path="/admin/consumer-overview/campaigns" element={<CampaignsManagement />} />
-          <Route path="/admin/consumer-overview/membership" element={<AdminMembershipPage />} />
+          <Route path="/admin/consumer-overview/membership" element={<Navigate to="/admin/membership/plans" replace />} />
           <Route path="/admin/consumer-overview/backers" element={<BackersManagementPage />} />
           <Route path="/admin/consumer-overview/founding-members" element={<AdminFoundingMembersPage />} />
           <Route path="/admin/consumer-overview/rewards" element={<RewardsPage />} />
@@ -483,7 +484,6 @@ function App() {
           <Route path="/admin/backers" element={<BackersManagementPage />} />
           <Route path="/admin/founding-members" element={<AdminFoundingMembersPage />} />
           <Route path="/admin/founding-programmes" element={<AdminFoundingPage />} />
-          <Route path="/admin/membership" element={<AdminMembershipPage />} />
           <Route path="/admin/membership/plans" element={<AdminPlansPage />} />
           <Route path="/admin/membership/plans/new" element={<AdminPlanFormPage />} />
           <Route path="/admin/membership/plans/:id/edit" element={<AdminPlanFormPage />} />
@@ -545,6 +545,7 @@ function App() {
           <Route path="/admin/system/integrations" element={<IntegrationsPage />} />
           <Route path="/admin/settings" element={<SettingsPage />} />
           <Route path="/admin/settings/payments" element={<SettingsPage initialTab="payment" />} />
+          <Route path="/admin/dashboard-access" element={<AdminDashboardAccessPage />} />
           {/* Taxonomy hidden until the taxonomy backend exists (ADM-07). */}
           <Route path="/admin/system/taxonomy" element={<Navigate to="/admin/settings" replace />} />
           <Route path="/admin/system/audit-logs" element={<AuditLogsPage />} />
@@ -583,11 +584,12 @@ function App() {
           <Route path="/dashboard/rewards" element={<BusinessOwnerRewardsPage />} />
           <Route path="/dashboard/my-business" element={<MyBusinessPage />} />
           <Route path="/dashboard/settings" element={<BusinessOwnerSettingsPage />} />
+          <Route path="/dashboard/*" element={null} />
         </Route>
 
         {/* Business Owner Onboarding (before layout loads) */}
         <Route element={<ProtectedRoute><AuthenticatedLayout /></ProtectedRoute>}>
-          <Route path="/dashboard/onboarding" element={<BusinessOnboardingPage />} />
+          <Route path="/dashboard/onboarding" element={<DashboardPageGate audience="business"><BusinessOnboardingPage /></DashboardPageGate>} />
         </Route>
 
         {/* ═══════════════════════════════════════════════════════════════════
@@ -624,6 +626,7 @@ function App() {
           <Route path="/consumer/receipts" element={<Navigate to="/consumer/activity?tab=contributions" replace />} />
           <Route path="/consumer/bookmarks" element={<Navigate to="/consumer/explore" replace />} />
           <Route path="/consumer/profile" element={<Navigate to="/consumer/you/profile" replace />} />
+          <Route path="/consumer/*" element={null} />
         </Route>
 
         {/* ─── 404 ─── */}

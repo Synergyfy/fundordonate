@@ -10,20 +10,25 @@ import {
 import { useBusinessOverview } from "@/services/business/hook";
 import { useAuthStore } from "@/stores/auth.store";
 import { WalletCard } from "@/components/wallet/WalletCard";
+import { useDashboardAccess } from "@/hooks/useDashboardAccess";
 
 const fmt = (p: number) =>
   new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 }).format(p / 100);
 
 const QUICK_ACTIONS = [
-  { label: "Campaign Centre", href: "/dashboard/campaign-centre", icon: Target, color: "text-blue-600 bg-blue-50" },
-  { label: "View Leaderboard", href: "/dashboard/leaderboard", icon: BarChart3, color: "text-green-600 bg-green-50" },
-  { label: "My Rewards", href: "/dashboard/rewards", icon: Award, color: "text-yellow-600 bg-yellow-50" },
-  { label: "My Business", href: "/dashboard/my-business", icon: Store, color: "text-purple-600 bg-purple-50" },
+  { label: "Campaign Centre", href: "/dashboard/campaign-centre", pageKey: "business.campaign-centre", icon: Target, color: "text-blue-600 bg-blue-50" },
+  { label: "View Leaderboard", href: "/dashboard/leaderboard", pageKey: "business.leaderboard", icon: BarChart3, color: "text-green-600 bg-green-50" },
+  { label: "My Rewards", href: "/dashboard/rewards", pageKey: "business.rewards", icon: Award, color: "text-yellow-600 bg-yellow-50" },
+  { label: "My Business", href: "/dashboard/my-business", pageKey: "business.my-business", icon: Store, color: "text-purple-600 bg-purple-50" },
 ];
 
 export default function BusinessOwnerOverviewPage() {
   const { data, isLoading, error, refetch } = useBusinessOverview();
   const user = useAuthStore((s) => s.user);
+  const { canAccessPage } = useDashboardAccess();
+  const visibleQuickActions = QUICK_ACTIONS.filter((action) =>
+    canAccessPage(action.pageKey),
+  );
 
   if (isLoading) {
     return (
@@ -179,7 +184,7 @@ export default function BusinessOwnerOverviewPage() {
 
       {/* Quick Actions */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {QUICK_ACTIONS.map((action) => {
+        {visibleQuickActions.map((action) => {
           const Icon = action.icon;
           return (
             <Link

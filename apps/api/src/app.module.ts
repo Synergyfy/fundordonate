@@ -25,6 +25,7 @@ import { SupportModule } from "./modules/support/support.module";
 import { RecommendationsModule } from "./modules/recommendations/recommendations.module";
 import { ActivationModule } from "./modules/activation/activation.module";
 import { PlansModule } from "./modules/plans/plans.module";
+import { DashboardAccessModule } from "./modules/dashboard-access/dashboard-access.module";
 
 @Module({
   imports: [
@@ -61,6 +62,7 @@ import { PlansModule } from "./modules/plans/plans.module";
     RecommendationsModule,
     ActivationModule,
     PlansModule,
+    DashboardAccessModule,
   ],
   controllers: [AppController],
   providers: [

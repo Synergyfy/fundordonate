@@ -21,16 +21,19 @@ import { CurrentBusiness } from "../decorators/current-business.decorator";
 import { BusinessRewardService } from "../services/business-reward.service";
 import { AttachCampaignRewardDto } from "../dto/attach-campaign-reward.dto";
 import { McomRewardsErrorFilter } from "@/modules/rewards/filters/mcom-rewards-error.filter";
+import { RequireDashboardPage } from "@/modules/dashboard-access/decorators/require-dashboard-page.decorator";
+import { DashboardAccessGuard } from "@/modules/dashboard-access/guards/dashboard-access.guard";
 
 @ApiTags("Business Rewards & Gamification")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, BusinessOwnerGuard)
+@UseGuards(JwtAuthGuard, BusinessOwnerGuard, DashboardAccessGuard)
 @UseFilters(McomRewardsErrorFilter)
 @Controller("business")
 export class BusinessRewardController {
   constructor(private readonly rewardService: BusinessRewardService) {}
 
   @Get("rewards")
+  @RequireDashboardPage("business.rewards")
   @ApiOperation({
     summary: "Get earned and locked rewards",
     description: "Returns earned reward badges with unlock dates alongside locked rewards with percentage progress.",
@@ -41,6 +44,7 @@ export class BusinessRewardController {
   }
 
   @Get("rewards/available")
+  @RequireDashboardPage("business.campaign-setup", "business.campaign-detail")
   @ApiOperation({
     summary: "List the business's own MCOM Rewards",
     description:
@@ -55,6 +59,7 @@ export class BusinessRewardController {
   }
 
   @Get("campaigns/:id/reward-attachments")
+  @RequireDashboardPage("business.campaign-setup", "business.campaign-detail")
   @ApiOperation({
     summary: "List a campaign's reward attachments",
     description:
@@ -69,6 +74,7 @@ export class BusinessRewardController {
   }
 
   @Post("campaigns/:id/reward-attachments")
+  @RequireDashboardPage("business.campaign-setup", "business.campaign-detail")
   @ApiOperation({
     summary: "Attach one of the business's own MCOM rewards to a campaign",
   })
@@ -82,6 +88,7 @@ export class BusinessRewardController {
   }
 
   @Delete("campaigns/:id/reward-attachments/:attachmentId")
+  @RequireDashboardPage("business.campaign-setup", "business.campaign-detail")
   @ApiOperation({ summary: "Detach a business-owned reward from a campaign" })
   @ApiResponse({ status: 200, description: "Reward detached" })
   async detachCampaignReward(

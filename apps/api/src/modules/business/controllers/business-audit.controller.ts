@@ -11,6 +11,8 @@ import { BusinessOwnerGuard } from "../guards/business-owner.guard";
 import { CurrentBusiness } from "../decorators/current-business.decorator";
 import { AuditDataService } from "@/modules/audit/services/audit-data.service";
 import type { AuditStatusView } from "@/modules/audit/audit.types";
+import { RequireDashboardPage } from "@/modules/dashboard-access/decorators/require-dashboard-page.decorator";
+import { DashboardAccessGuard } from "@/modules/dashboard-access/guards/dashboard-access.guard";
 
 /**
  * Business-facing 247GBS Audit surface. The pre-audit/audit data itself is
@@ -19,7 +21,7 @@ import type { AuditStatusView } from "@/modules/audit/audit.types";
  */
 @ApiTags("Business Audit")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, BusinessOwnerGuard)
+@UseGuards(JwtAuthGuard, BusinessOwnerGuard, DashboardAccessGuard)
 @Controller("business")
 export class BusinessAuditController {
   constructor(
@@ -28,6 +30,7 @@ export class BusinessAuditController {
   ) {}
 
   @Get("me/audit")
+  @RequireDashboardPage("business.campaign-centre")
   @ApiOperation({
     summary: "Get the business's 247GBS Audit status",
     description:
@@ -40,6 +43,7 @@ export class BusinessAuditController {
   }
 
   @Post("me/audit/refresh")
+  @RequireDashboardPage("business.campaign-centre")
   @ApiOperation({
     summary: "Force a refresh of the 247GBS Audit snapshot",
     description:
@@ -52,6 +56,7 @@ export class BusinessAuditController {
   }
 
   @Get("me/audit/sessions")
+  @RequireDashboardPage("business.campaign-centre")
   @ApiOperation({
     summary: "List the business's mirrored audit sessions",
     description: "Returns the locally mirrored 247GBS audit sessions and metrics.",

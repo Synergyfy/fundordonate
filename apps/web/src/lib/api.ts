@@ -1,5 +1,9 @@
 import axios from "axios";
 import { API_CONFIG, STORAGE_KEYS } from "./config";
+import {
+  dispatchDashboardAccessDenied,
+  parseDashboardAccessDenied,
+} from "./dashboard-access-events";
 
 const api = axios.create({
   baseURL: API_CONFIG.BASE_URL,
@@ -48,6 +52,15 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+
+    // Admin-disabled dashboard page/section: typed 403. Never log the user out
+    // or treat this as an auth failure. Notify the dashboard access provider so
+    // it can invalidate the snapshot and only force-deny the matching route.
+    const navigationDenied = parseDashboardAccessDenied(error);
+    if (navigationDenied) {
+      dispatchDashboardAccessDenied(navigationDenied);
+      return Promise.reject(error);
+    }
 
     // Do not attempt refresh on auth endpoints to prevent recursion
     if (
